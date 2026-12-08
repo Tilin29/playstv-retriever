@@ -4,6 +4,7 @@ import logoDark from '@/assets/logo-dark.png'
 import logo from '@/assets/logo.png'
 import { buttonVariants } from '@/components/ui/button'
 import { AdminNavLink } from '@/features/admin'
+import { FeedbackLink } from '@/features/feedback'
 import { APP_NAME } from '@/hooks/use-document-title'
 import { ThemeToggle } from './theme-toggle'
 
@@ -47,6 +48,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link to="/terms" className="underline underline-offset-3 hover:text-foreground">
             Terms of Service
           </Link>
+          {' · '}
+          <FeedbackLink />
         </p>
       </footer>
     </div>

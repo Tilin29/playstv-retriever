@@ -7,12 +7,14 @@ import { useDocumentTitle } from '@/hooks/use-document-title'
 import { useAdminSession, useSignOut } from '../hooks/use-admin-session'
 import {
   useBlacklistedClips,
+  useFeedback,
   useHiddenProfiles,
   useReportedClips,
   useTitleFlags,
 } from '../hooks/use-moderation'
 import { ArchiveErrors } from './archive-errors'
 import { BlacklistedClips } from './blacklisted-clips'
+import { FeedbackList } from './feedback-list'
 import { HiddenProfiles } from './hidden-profiles'
 import { OffensiveTitles } from './offensive-titles'
 import { ReportedClips } from './reported-clips'
@@ -21,7 +23,7 @@ import { SignInForm } from './sign-in-form'
 
 /**
  * Sign-in, then the reported, blacklisted and offensively titled clips and the hidden
- * profiles. Every action is checked server-side.
+ * profiles, and visitors' feedback. Every action is checked server-side.
  */
 export function AdminPanel() {
   const { sessionToken, isAdmin } = useAdminSession()
@@ -45,6 +47,7 @@ function Moderation({ sessionToken }: { sessionToken: string }) {
   const blacklisted = useBlacklistedClips(sessionToken) ?? undefined
   const flaggedTitles = useTitleFlags(sessionToken, 'open') ?? undefined
   const hiddenProfiles = useHiddenProfiles(sessionToken) ?? undefined
+  const feedback = useFeedback(sessionToken) ?? undefined
 
   return (
     <section className="flex flex-col gap-6">
@@ -74,6 +77,9 @@ function Moderation({ sessionToken }: { sessionToken: string }) {
           <TabsTrigger value="titles">
             Offensive titles{flaggedTitles !== undefined && ` (${flaggedTitles.length})`}
           </TabsTrigger>
+          <TabsTrigger value="feedback">
+            Feedback{feedback !== undefined && ` (${feedback.entries.length})`}
+          </TabsTrigger>
           <TabsTrigger value="archive-errors">Archive errors</TabsTrigger>
           <TabsTrigger value="searches">Searches</TabsTrigger>
         </TabsList>
@@ -88,6 +94,9 @@ function Moderation({ sessionToken }: { sessionToken: string }) {
         </TabsContent>
         <TabsContent value="titles">
           <OffensiveTitles sessionToken={sessionToken} open={flaggedTitles} />
+        </TabsContent>
+        <TabsContent value="feedback">
+          <FeedbackList sessionToken={sessionToken} feedback={feedback} />
         </TabsContent>
         {/* Kept mounted, so the clips retried there stay listed until the page reloads. */}
         <TabsContent value="archive-errors" keepMounted>

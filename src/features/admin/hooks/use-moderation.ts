@@ -184,3 +184,31 @@ export function useClipActions(sessionToken: string) {
 
   return { run, pending, error }
 }
+
+export type FeedbackList = NonNullable<FunctionReturnType<typeof api.admin.listFeedback>>
+
+/** Visitors' ratings of the website and their comments, newest first. */
+export function useFeedback(sessionToken: string) {
+  return useQuery(api.admin.listFeedback, { sessionToken })
+}
+
+/** Deletes feedback (e.g. spam). `pending` is the entry being deleted. */
+export function useDeleteFeedback(sessionToken: string) {
+  const deleteFeedback = useMutation(api.admin.deleteFeedback)
+  const [pending, setPending] = useState<Id<'feedback'>>()
+  const [error, setError] = useState<string>()
+
+  async function remove(feedbackId: Id<'feedback'>) {
+    setPending(feedbackId)
+    setError(undefined)
+    try {
+      await deleteFeedback({ sessionToken, feedbackId })
+    } catch (caught) {
+      setError(caught instanceof ConvexError ? String(caught.data) : 'Something went wrong')
+    } finally {
+      setPending(undefined)
+    }
+  }
+
+  return { remove, pending, error }
+}

@@ -49,6 +49,14 @@ export const reportStatus = v.union(
   v.literal('actioned'),
 )
 
+/** Where a visitor left feedback from. */
+export const feedbackSource = v.union(
+  // The footer's "Leave feedback" link, on any page.
+  v.literal('footer'),
+  // The nudge in the clip viewer after a few clips.
+  v.literal('viewer'),
+)
+
 export const clipLinkStatus = v.union(
   v.literal('searching'),
   v.literal('found'),
@@ -234,6 +242,15 @@ export default defineSchema({
   })
     .index('by_status', ['status'])
     .index('by_clipId_and_status', ['clipId', 'status']),
+
+  // A visitor's rating of the website, for the admin panel. Anonymous: nothing about
+  // who left it is kept.
+  feedback: defineTable({
+    // 1 to 5 stars.
+    rating: v.number(),
+    comment: v.optional(v.string()),
+    source: feedbackSource,
+  }),
 
   // Clips an admin took down. They're left out of every public query.
   blacklistedClips: defineTable({

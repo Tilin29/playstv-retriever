@@ -5,6 +5,7 @@ import { ConvexError, v } from 'convex/values'
 import { internal } from './_generated/api'
 import { action, env, internalMutation, mutation, query } from './_generated/server'
 import * as Admin from './model/admin'
+import * as Feedback from './model/feedback'
 import * as Moderation from './model/moderation'
 import * as Searches from './model/searches'
 import * as VideoChecks from './model/videoChecks'
@@ -14,6 +15,7 @@ import { titleFlagStatus } from './schema'
 const MAX_BLACKLISTED = 200
 const MAX_TITLE_FLAGS = 200
 const MAX_HIDDEN_PROFILES = 200
+const MAX_FEEDBACK = 500
 
 /** Exchanges the admin password for a session token. */
 export const signIn = action({
@@ -153,6 +155,24 @@ export const listSearches = query({
       return { page: [], isDone: true, continueCursor: '' }
     }
     return await Searches.listSearches(ctx, paginationOpts)
+  },
+})
+
+/** Visitors' ratings of the website, newest first. Null when not signed in. */
+export const listFeedback = query({
+  args: { sessionToken: v.string() },
+  handler: async (ctx, { sessionToken }) => {
+    if (!(await Admin.isAdmin(ctx, sessionToken))) return null
+    return await Feedback.listFeedback(ctx, MAX_FEEDBACK)
+  },
+})
+
+export const deleteFeedback = mutation({
+  args: { sessionToken: v.string(), feedbackId: v.id('feedback') },
+  handler: async (ctx, { sessionToken, feedbackId }) => {
+    await Admin.requireAdmin(ctx, sessionToken)
+    await Feedback.deleteFeedback(ctx, feedbackId)
+    return null
   },
 })
 

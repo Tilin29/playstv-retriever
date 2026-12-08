@@ -18,6 +18,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { AdminClipControls } from '@/features/admin'
+import { FeedbackPrompt } from '@/features/feedback'
 import { ReportClipButton } from '@/features/reports'
 import { cn } from '@/lib/utils'
 import type { Clip } from '../hooks/use-clips'
@@ -123,6 +124,8 @@ export function ClipViewer({
             />
           </div>
         )}
+        {/* Asks for feedback once a few clips were opened; nothing before that. */}
+        {videoUrl && shownClip && <FeedbackPrompt clipId={shownClip._id} />}
         {videoUrl && (
           <DialogFooter>
             {shownClip && (
@@ -186,7 +189,7 @@ function StepButton({
 
 /**
  * ←/→ step through clips while the viewer is open, unless a slider (seek, volume), a
- * text field or the report form has focus.
+ * text field, or the report or feedback form has focus.
  */
 function useArrowKeys(open: boolean, onPrevious: (() => void) | null, onNext: (() => void) | null) {
   const handlers = useRef({ onPrevious, onNext })
@@ -200,7 +203,7 @@ function useArrowKeys(open: boolean, onPrevious: (() => void) | null, onNext: ((
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
       if (
         event.target instanceof HTMLElement &&
-        event.target.closest('video, input, textarea, [data-report-form]')
+        event.target.closest('video, input, textarea, [data-report-form], [data-feedback-form]')
       ) {
         return
       }
